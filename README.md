@@ -1,36 +1,154 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Çakıroğlu İnşaat A.Ş. - Kurumsal Web Sitesi
 
-## Getting Started
+Kocaeli / Gölcük merkezli inşaat firması için premium kurumsal web sitesi.
 
-First, run the development server:
+## Teknoloji Yığını
+
+- **Framework:** Next.js 16 (App Router) + TypeScript
+- **Styling:** TailwindCSS 4
+- **UI:** shadcn/ui (Radix primitives)
+- **Database:** Prisma + PostgreSQL
+- **Auth:** NextAuth (Credentials)
+- **Form:** react-hook-form + zod
+- **Server Actions:** Tüm iş mantığı (REST API yok)
+- **Deploy:** Vercel
+
+## Hızlı Başlangıç
+
+### 1. Bağımlılıkları Yükle
+
+```bash
+npm install
+```
+
+### 2. Ortam Değişkenleri
+
+`.env.example` dosyasını `.env` olarak kopyalayın:
+
+```bash
+cp .env.example .env
+```
+
+`.env` dosyasını düzenleyin:
+
+- `DATABASE_URL`: PostgreSQL bağlantı dizesi
+- `NEXTAUTH_SECRET`: `openssl rand -base64 32` ile üretin
+- `NEXTAUTH_URL`: Geliştirme için `http://localhost:3000`
+- `NEXT_PUBLIC_SITE_URL`: Site URL'i (sitemap, OpenGraph için)
+
+### 3. Veritabanı Migrasyonu
+
+```bash
+npx prisma migrate dev --name init
+```
+
+veya ilk kurulumda:
+
+```bash
+npx prisma db push
+```
+
+### 4. Seed Verileri
+
+```bash
+npm run db:seed
+```
+
+Bu komut:
+
+- Admin kullanıcı: `admin@cakiroglu.com` / `Admin123!`
+- 3 örnek proje
+- 4 hizmet
+- 5 iletişim mesajı
+
+oluşturur.
+
+### 5. Geliştirme Sunucusu
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Tarayıcıda [http://localhost:3000](http://localhost:3000) adresine gidin.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Vercel Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Adım 1: Vercel'a Bağlayın
 
-## Learn More
+1. [vercel.com](https://vercel.com) üzerinde projeyi import edin
+2. Git repository'yi seçin veya manuel deploy yapın
 
-To learn more about Next.js, take a look at the following resources:
+### Adım 2: Ortam Değişkenleri
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Vercel Dashboard > Project > Settings > Environment Variables:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Değişken | Değer |
+|----------|-------|
+| `DATABASE_URL` | PostgreSQL bağlantı dizesi (Vercel Postgres veya başka sağlayıcı) |
+| `NEXTAUTH_SECRET` | `openssl rand -base64 32` çıktısı |
+| `NEXTAUTH_URL` | `https://your-domain.vercel.app` |
+| `NEXT_PUBLIC_SITE_URL` | `https://your-domain.vercel.app` |
 
-## Deploy on Vercel
+### Adım 3: Deploy
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+vercel
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+veya Git push ile otomatik deploy.
+
+### Adım 4: İlk Kurulum (Production)
+
+Vercel deploy tamamlandıktan sonra:
+
+1. Vercel'e bağlı bir PostgreSQL veritabanı kullanın (örn. Vercel Postgres, Neon, Supabase)
+2. Production ortamında migration çalıştırın:
+   - Vercel CLI ile: `vercel env pull` sonrası lokal `prisma migrate deploy`
+   - Veya sağlayıcının CLI/dashboard üzerinden
+3. Seed verileri production'da çalıştırın (opsiyonel):
+   ```bash
+   DATABASE_URL="your-production-url" npx prisma db seed
+   ```
+
+## Rotalar
+
+### Genel
+
+- `/` - Ana sayfa
+- `/hakkimizda` - Hakkımızda
+- `/hizmetler` - Hizmetler listesi
+- `/hizmetler/[slug]` - Hizmet detay
+- `/projeler` - Projeler listesi
+- `/projeler/[slug]` - Proje detay
+- `/iletisim` - İletişim formu
+
+### Admin (Korumalı)
+
+- `/admin/login` - Giriş
+- `/admin` - Dashboard
+- `/admin/projeler` - Proje CRUD
+- `/admin/hizmetler` - Hizmet CRUD
+- `/admin/mesajlar` - İletişim mesajları
+
+## Proje Yapısı
+
+```
+app/
+  actions/         # Server Actions
+  admin/            # Admin sayfaları
+  api/auth/         # NextAuth route
+  hakkimizda/
+  hizmetler/
+  projeler/
+  iletisim/
+components/
+  admin/            # Admin bileşenleri
+  ui/               # shadcn bileşenleri
+lib/
+  auth.ts           # NextAuth config
+  prisma.ts         # Prisma client
+  slug.ts           # Türkçe slug
+prisma/
+  schema.prisma
+  seed.ts
+```
