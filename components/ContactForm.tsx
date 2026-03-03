@@ -87,6 +87,11 @@ export function ContactForm() {
           <p className="mt-1 text-sm text-red-600">{state.fieldErrors.message[0]}</p>
         )}
       </div>
+      {/* Honeypot - bot koruması: kullanıcı görmez, bot doldurursa reddederiz */}
+      <div className="absolute -left-[9999px] opacity-0" aria-hidden="true">
+        <label htmlFor="website">Website</label>
+        <input type="text" id="website" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
       <div className="flex items-start gap-3">
         <input
           type="checkbox"
